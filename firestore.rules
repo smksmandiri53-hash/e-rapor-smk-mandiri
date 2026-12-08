@@ -18,9 +18,7 @@ service cloud.firestore {
       return profileExists() && profile().status == 'active';
     }
 
-    function isAdmin() {
-      return activeUser() && profile().role == 'admin';
-    }
+    function isAdmin() { return false; }
 
     function isTeacher() {
       return activeUser() && profile().role == 'guru';
@@ -49,8 +47,7 @@ service cloud.firestore {
     }
 
     match /schoolSettings/{id} {
-      allow read: if activeUser();
-      allow write: if isAdmin();
+      allow read, write: if isTeacher();
     }
 
     match /academicYears/{id} {
@@ -59,14 +56,13 @@ service cloud.firestore {
     }
 
     match /classes/{id} {
-      allow read: if isAdmin() || teachesClass(id);
-      allow write: if isAdmin();
+      allow read: if isTeacher();
+      allow write: if isTeacher();
     }
 
     match /students/{id} {
-      allow read: if isAdmin() ||
-        (isTeacher() && resource.data.kelasId in profile().kelasDiampu);
-      allow write: if isAdmin();
+      allow read: if isTeacher();
+      allow write: if isTeacher();
     }
 
     match /subjects/{id} {
