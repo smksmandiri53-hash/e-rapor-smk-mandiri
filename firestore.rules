@@ -1,126 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    function profileExists() {
-      return signedIn() &&
-        exists(/databases/$(database)/documents/Users/$(request.auth.uid));
-    }
-
-    function profile() {
-      return get(/databases/$(database)/documents/Users/$(request.auth.uid)).data;
-    }
-
-    function activeUser() {
-      return profileExists() && profile().status == 'active';
-    }
-
-    function isAdmin() { return false; }
-
-    function isTeacher() {
-      return activeUser() && profile().role == 'guru';
-    }
-
-    function teachesClass(classId) {
-      return isTeacher() &&
-        ('kelasDiampu' in profile()) &&
-        classId in profile().kelasDiampu;
-    }
-
-    function teachesSubject(subjectId) {
-      return isTeacher() &&
-        ('mapelDiampu' in profile()) &&
-        subjectId in profile().mapelDiampu;
-    }
-
-    function canTeach(classId, subjectId) {
-      return teachesClass(classId) && teachesSubject(subjectId);
-    }
-
-    match /Users/{uid} {
-      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow list: if isAdmin();
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /schoolSettings/{id} {
-      allow read, write: if isTeacher();
-    }
-
-    match /academicYears/{id} {
-      allow read: if activeUser();
-      allow write: if isAdmin();
-    }
-
-    match /classes/{id} {
-      allow read: if isTeacher();
-      allow write: if isTeacher();
-    }
-
-    match /students/{id} {
-      allow read: if isTeacher();
-      allow write: if isTeacher();
-    }
-
-    match /subjects/{id} {
-      allow read: if activeUser();
-      allow write: if isAdmin();
-    }
-
-    match /learningObjectives/{id} {
-      allow read: if isAdmin() ||
-        (isTeacher() && resource.data.mapelId in profile().mapelDiampu);
-      allow create, update: if isAdmin() ||
-        (isTeacher() && request.resource.data.mapelId in profile().mapelDiampu);
-      allow delete: if isAdmin();
-    }
-
-    match /learningMaterials/{id} {
-      allow read: if isAdmin() ||
-        (isTeacher() && resource.data.mapelId in profile().mapelDiampu);
-      allow create, update: if isAdmin() ||
-        (isTeacher() && request.resource.data.mapelId in profile().mapelDiampu);
-      allow delete: if isAdmin();
-    }
-
-    match /assessments/{id} {
-      allow read: if isAdmin() ||
-        canTeach(resource.data.kelasId, resource.data.mapelId);
-      allow create, update: if isAdmin() ||
-        canTeach(request.resource.data.kelasId, request.resource.data.mapelId);
-      allow delete: if isAdmin();
-    }
-
-    match /grades/{id} {
-      allow read: if isAdmin() ||
-        canTeach(resource.data.kelasId, resource.data.mapelId);
-      allow create, update: if isAdmin() ||
-        canTeach(request.resource.data.kelasId, request.resource.data.mapelId);
-      allow delete: if isAdmin();
-    }
-
-    match /attendance/{id} {
-      allow read: if isAdmin() || teachesClass(resource.data.kelasId);
-      allow create, update: if isAdmin() || teachesClass(request.resource.data.kelasId);
-      allow delete: if isAdmin();
-    }
-
-    match /extracurriculars/{id} {
-      allow read: if isAdmin() || teachesClass(resource.data.kelasId);
-      allow create, update: if isAdmin() || teachesClass(request.resource.data.kelasId);
-      allow delete: if isAdmin();
-    }
-
-    match /reportCards/{id} {
-      allow read: if isAdmin() || teachesClass(resource.data.kelasId);
-      allow write: if isAdmin();
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
+ match /databases/{database}/documents {
+  function signedIn(){return request.auth != null;}
+  function profileExists(){return signedIn() && exists(/databases/$(database)/documents/Users/$(request.auth.uid));}
+  function profile(){return get(/databases/$(database)/documents/Users/$(request.auth.uid)).data;}
+  function activeTeacher(){return profileExists() && profile().role == 'guru' && profile().status == 'active';}
+  match /Users/{uid} { allow get: if signedIn() && request.auth.uid == uid; allow list, create, update, delete: if false; }
+  match /eraporSettings/{id} { allow read, write: if activeTeacher(); }
+  match /eraporClasses/{id} { allow read, write: if activeTeacher(); }
+  match /eraporStudents/{id} { allow read, write: if activeTeacher(); }
+  match /eraporSubjects/{id} { allow read, write: if activeTeacher(); }
+  match /eraporMarks/{id} { allow read, write: if activeTeacher(); }
+  match /eraporExtras/{id} { allow read, write: if activeTeacher(); }
+  match /eraporMutations/{id} { allow read, write: if activeTeacher(); }
+  match /{document=**} { allow read, write: if false; }
+ }
 }
