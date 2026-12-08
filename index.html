@@ -1,54 +1,9 @@
-<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#123b32">
-  <title>Masuk | E-Rapor SMK Mandiri</title>
-  <link rel="stylesheet" href="./style.css">
-</head>
-<body>
-  <main class="page">
-    <section class="brand-panel">
-      <div class="brand-mark">M</div>
-      <p class="eyebrow">SISTEM INFORMASI AKADEMIK</p>
-      <h1>E-Rapor<br><span>SMK Mandiri</span></h1>
-      <p class="brand-copy">Pengelolaan hasil belajar peserta didik secara tertib, mudah, dan terintegrasi.</p>
-      <div class="brand-footer">SMK Mandiri Bandar Agung</div>
-    </section>
-    <section class="login-panel">
-      <div class="login-card">
-        <p class="eyebrow dark">PORTAL GURU</p>
-        <h2>Selamat datang</h2>
-        <p class="subheading">Masuk menggunakan akun guru yang telah terdaftar.</p>
-        <form id="login-form">
-          <label for="email">Email</label>
-          <input id="email" name="email" type="email" autocomplete="username" placeholder="nama@sekolah.sch.id" required>
-          <label for="password">Kata sandi</label>
-          <div class="password-wrap">
-            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
-            <button class="show-password" type="button" id="toggle-password" aria-label="Tampilkan kata sandi">Lihat</button>
-          </div>
-          <button class="submit-button" type="submit" id="login-button">Masuk ke E-Rapor <span>→</span></button>
-          <p id="login-message" class="message" role="status" aria-live="polite"></p>
-        </form>
-        <p class="security-note"><span class="lock">▣</span> Akses hanya untuk akun guru aktif yang terdaftar.</p>
-      </div>
-      <footer>© <span id="year"></span> SMK Mandiri Bandar Agung</footer>
-    </section>
-  </main>
-  <section id="dashboard" class="dashboard hidden">
-    <header class="dashboard-header">
-      <div class="mini-brand"><span class="mini-mark">M</span><div><strong>E-Rapor SMK Mandiri</strong><small>Portal Guru</small></div></div>
-      <button id="logout-button" class="logout-button">Keluar</button>
-    </header>
-    <div class="welcome">
-      <p class="eyebrow dark">DASHBOARD GURU</p>
-      <h2>Selamat datang, <span id="teacher-name">Guru</span></h2>
-      <p>Akun guru berhasil diverifikasi. Area pengelolaan rapor akan dikembangkan pada tahap berikutnya.</p>
-      <div class="status-card"><span class="status-dot"></span><div><strong>Akun terverifikasi</strong><small>Role guru · Status aktif</small></div></div>
-    </div>
-  </section>
-  <script type="module" src="./app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#123b32"><title>E-Rapor SMK Mandiri</title><link rel="stylesheet" href="./style.css"></head><body>
+<main class="page"><section class="brand-panel"><div class="brand-mark">M</div><p class="eyebrow">SISTEM INFORMASI AKADEMIK</p><h1>E-Rapor<br><span>SMK Mandiri</span></h1><p class="brand-copy">Pengelolaan hasil belajar peserta didik secara tertib, mudah, dan terintegrasi.</p><div class="brand-footer">SMK Mandiri Bandar Agung</div></section>
+<section class="login-panel"><div class="login-card"><p class="eyebrow dark">PORTAL SEKOLAH</p><h2>Selamat datang</h2><p class="subheading">Masuk menggunakan akun admin atau guru yang telah terdaftar.</p><form id="login-form"><label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@sekolah.sch.id" required><label for="password">Kata sandi</label><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required><button class="show-password" type="button" id="toggle-password">Lihat</button></div><button class="submit-button" type="submit" id="login-button">Masuk ke E-Rapor <span>→</span></button><p id="login-message" class="message" role="status" aria-live="polite"></p></form><p class="security-note">▣ Akses hanya untuk akun admin/guru aktif yang terdaftar.</p></div><footer>© <span id="year"></span> SMK Mandiri Bandar Agung</footer></section></main>
+<section id="dashboard" class="dashboard hidden"><header class="dashboard-header"><div class="mini-brand"><span class="mini-mark">M</span><div><strong>E-Rapor SMK Mandiri</strong><small>Pengelolaan akademik · TKJ</small></div></div><div class="header-user"><span id="user-label"></span><button id="logout-button" class="logout-button">Keluar</button></div></header>
+<div class="app-layout"><aside class="sidebar"><p class="nav-caption">MENU UTAMA</p><button class="nav-link active" data-view="overview">▦ <span>Ringkasan</span></button><p class="nav-caption">DATA INDUK</p><button class="nav-link" data-view="classes">▤ <span>Data Kelas</span></button><button class="nav-link" data-view="students">♙ <span>Data Siswa</span></button><button class="nav-link" data-view="subjects">▧ <span>Mata Pelajaran</span></button></aside>
+<main class="workspace"><section class="view active" id="view-overview"><p class="eyebrow dark">DASHBOARD</p><h2>Ringkasan akademik</h2><p class="muted">Pusat pengelolaan data induk E-Rapor untuk seluruh kelas TKJ.</p><div class="stat-grid"><article class="stat-card"><span>Total kelas</span><strong id="stat-classes">—</strong><small>Rombongan belajar TKJ</small></article><article class="stat-card"><span>Total siswa</span><strong id="stat-students">—</strong><small>Peserta didik terdata</small></article><article class="stat-card"><span>Mata pelajaran</span><strong id="stat-subjects">—</strong><small>Daftar mata pelajaran</small></article></div><div class="panel welcome-panel"><h3>Selamat bekerja</h3><p>Lengkapi data kelas, masukkan peserta didik, lalu periksa daftar mata pelajaran. Data ini menjadi dasar modul penilaian dan penerbitan rapor.</p></div></section>
+<section class="view" id="view-classes"><p class="eyebrow dark">DATA INDUK</p><h2>Data kelas TKJ</h2><p class="muted">Kelola tingkat dan rombongan belajar.</p><form id="class-form" class="panel data-form admin-only"><h3 id="class-form-title">Tambah kelas</h3><div class="form-grid"><label>ID kelas<input name="id" placeholder="Contoh: X-TKJ-1" required></label><label>Tingkat<select name="tingkat" required><option value="">Pilih tingkat</option><option>X</option><option>XI</option><option>XII</option></select></label><label>Nama rombel<input name="nama" placeholder="Contoh: TKJ 1" required></label><label>Tahun ajaran<input name="tahunAjaranId" placeholder="Contoh: 2026-2027"></label></div><div class="form-actions"><button class="primary-button" type="submit">Simpan kelas</button><button class="secondary-button cancel-edit hidden" type="button" data-cancel="class">Batal</button></div></form><div class="panel table-panel"><div class="table-top"><h3>Daftar kelas</h3><span id="class-count" class="count-label"></span></div><div class="table-scroll"><table><thead><tr><th>ID Kelas</th><th>Tingkat</th><th>Nama rombel</th><th>Tahun ajaran</th><th class="admin-only">Aksi</th></tr></thead><tbody id="classes-table"></tbody></table></div></div></section>
+<section class="view" id="view-students"><p class="eyebrow dark">DATA INDUK</p><h2>Data peserta didik</h2><p class="muted">Data siswa seluruh rombongan belajar TKJ.</p><form id="student-form" class="panel data-form admin-only"><h3 id="student-form-title">Tambah siswa</h3><input type="hidden" name="id"><div class="form-grid"><label>NIS<input name="nis" required></label><label>NISN<input name="nisn" inputmode="numeric"></label><label>Nama lengkap<input name="nama" required></label><label>Jenis kelamin<select name="jenisKelamin"><option value="">Pilih</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></label><label>Tempat lahir<input name="tempatLahir"></label><label>Tanggal lahir<input name="tanggalLahir" type="date"></label><label>Kelas<select name="kelasId" id="student-class" required><option value="">Pilih kelas</option></select></label><label>Status<select name="status"><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select></label></div><div class="form-actions"><button class="primary-button" type="submit">Simpan siswa</button><button class="secondary-button cancel-edit hidden" type="button" data-cancel="student">Batal</button></div></form><div class="panel table-panel"><div class="table-top"><h3>Daftar siswa</h3><div class="table-tools"><select id="student-filter"><option value="">Semua kelas</option></select><span id="student-count" class="count-label"></span></div></div><div class="table-scroll"><table><thead><tr><th>NIS</th><th>NISN</th><th>Nama siswa</th><th>Kelas</th><th>Status</th><th class="admin-only">Aksi</th></tr></thead><tbody id="students-table"></tbody></table></div></div></section>
+<section class="view" id="view-subjects"><p class="eyebrow dark">DATA INDUK</p><h2>Mata pelajaran</h2><p class="muted">Daftar mata pelajaran yang digunakan dalam rapor TKJ.</p><form id="subject-form" class="panel data-form admin-only"><h3 id="subject-form-title">Tambah mata pelajaran</h3><div class="form-grid"><label>ID mapel<input name="id" placeholder="Contoh: dasar-tkj" required></label><label>Kode mapel<input name="kode"></label><label>Nama mata pelajaran<input name="nama" required></label><label>Kelompok<input name="kelompok" placeholder="Umum / Kejuruan"></label><label>Urutan<input name="urutan" type="number" min="1" value="1"></label></div><div class="form-actions"><button class="primary-button" type="submit">Simpan mata pelajaran</button><button class="secondary-button cancel-edit hidden" type="button" data-cancel="subject">Batal</button></div></form><div class="panel table-panel"><div class="table-top"><h3>Daftar mata pelajaran</h3><span id="subject-count" class="count-label"></span></div><div class="table-scroll"><table><thead><tr><th>ID mapel</th><th>Kode</th><th>Nama mata pelajaran</th><th>Kelompok</th><th>Urutan</th><th class="admin-only">Aksi</th></tr></thead><tbody id="subjects-table"></tbody></table></div></div></section><p id="app-message" class="app-message" role="status" aria-live="polite"></p></main></div></section><script type="module" src="./app.js"></script></body></html>
