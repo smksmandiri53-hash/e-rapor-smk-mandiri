@@ -58,3 +58,39 @@
 @media screen{
   #report-preview .report-watermark{opacity:.20!important;width:132mm!important;height:132mm!important}
 }
+
+/* Cetak: watermark global diulang oleh browser pada setiap lembar fisik */
+@media print{
+  html,body{background:transparent!important}
+  body{position:relative!important}
+  body::before{
+    content:""!important;
+    display:block!important;
+    position:fixed!important;
+    inset:0!important;
+    z-index:0!important;
+    pointer-events:none!important;
+    background-image:url("./logo-watermark.jpg")!important;
+    background-repeat:no-repeat!important;
+    background-position:center center!important;
+    background-size:138mm 138mm!important;
+    opacity:.24!important;
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+  }
+  #dashboard,.app-layout,.workspace,#view-reports,#report-preview{
+    position:relative!important;
+    z-index:1!important;
+    background:transparent!important;
+  }
+  .report-paper{
+    background:transparent!important;
+    position:relative!important;
+    isolation:auto!important;
+    overflow:visible!important;
+    break-after:auto!important;
+    page-break-after:auto!important;
+  }
+  .report-watermark{display:none!important}
+  .report-content{position:relative!important;z-index:1!important}
+}
