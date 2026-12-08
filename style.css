@@ -94,3 +94,27 @@
 @media screen{
   #report-preview .report-watermark{width:76mm!important;height:76mm!important;opacity:.19!important}
 }
+
+/* FINAL: cap air logo sekolah menjadi watermark bulat, bukan bidang kotak */
+.report-paper{position:relative!important;isolation:auto!important;overflow:visible!important}
+.report-watermark{
+  position:absolute!important;display:block!important;visibility:visible!important;
+  width:68mm!important;height:68mm!important;max-width:none!important;
+  left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;object-fit:contain!important;
+  opacity:.28!important;filter:none!important;mix-blend-mode:normal!important;
+  clip-path:circle(49.6% at 50% 50%)!important;
+  z-index:0!important;pointer-events:none!important;
+}
+.report-content{position:relative!important;z-index:1!important}
+@media print{
+  body::before{content:none!important;display:none!important}
+  .report-paper{background:transparent!important;overflow:visible!important}
+  .report-watermark{
+    position:fixed!important;width:68mm!important;height:68mm!important;
+    left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+    opacity:.28!important;clip-path:circle(49.6% at 50% 50%)!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+  }
+  .report-content{position:relative!important;z-index:1!important}
+}
