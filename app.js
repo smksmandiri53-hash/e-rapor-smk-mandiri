@@ -1,116 +1,26 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBwvrMJ8wQ74afQAMBsqm4rt-YWwysNuoo",
-  authDomain: "e-rapor-smk-mandiri.firebaseapp.com",
-  projectId: "e-rapor-smk-mandiri",
-  storageBucket: "e-rapor-smk-mandiri.firebasestorage.app",
-  messagingSenderId: "1098771259876",
-  appId: "1:1098771259876:web:db0291c31992daaaf0e7f1"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const loginForm = document.querySelector("#login-form");
-const loginButton = document.querySelector("#login-button");
-const message = document.querySelector("#login-message");
-const loginPage = document.querySelector(".page");
-const dashboard = document.querySelector("#dashboard");
-const teacherName = document.querySelector("#teacher-name");
-
-document.querySelector("#year").textContent = new Date().getFullYear();
-
-function showMessage(text, type = "error") {
-  message.textContent = text;
-  message.className = type === "success" ? "message success" : "message";
-}
-
-function showDashboard(profile) {
-  teacherName.textContent = profile.nama || profile.name || profile.namaGuru || profile.email || "Guru";
-  loginPage.classList.add("hidden");
-  dashboard.classList.remove("hidden");
-}
-
-function showLogin() {
-  dashboard.classList.add("hidden");
-  loginPage.classList.remove("hidden");
-}
-
-async function verifyTeacher(user) {
-  // Nama koleksi Firestore bersifat case-sensitive: gunakan Users/{UID}.
-  const profileRef = doc(db, "Users", user.uid);
-  const profileSnap = await getDoc(profileRef);
-
-  if (!profileSnap.exists()) {
-    throw new Error("Profil guru tidak ditemukan pada Users/" + user.uid + ". Hubungi administrator sekolah.");
-  }
-
-  const profile = profileSnap.data();
-  if (profile.role !== "guru" || profile.status !== "active") {
-    throw new Error("Akun belum memiliki hak akses guru aktif. Hubungi administrator sekolah.");
-  }
-
-  return profile;
-}
-
-loginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const email = document.querySelector("#email").value.trim();
-  const password = document.querySelector("#password").value;
-  loginButton.disabled = true;
-  loginButton.textContent = "Memeriksa akun...";
-  showMessage("");
-
-  try {
-    const credential = await signInWithEmailAndPassword(auth, email, password);
-    const profile = await verifyTeacher(credential.user);
-    showMessage("Login berhasil.", "success");
-    showDashboard(profile);
-  } catch (error) {
-    if (auth.currentUser) await signOut(auth).catch(() => {});
-    const messages = {
-      "auth/invalid-credential": "Email atau kata sandi salah.",
-      "auth/user-not-found": "Akun tidak ditemukan.",
-      "auth/wrong-password": "Kata sandi salah.",
-      "auth/too-many-requests": "Terlalu banyak percobaan. Coba lagi beberapa saat.",
-      "auth/network-request-failed": "Koneksi internet bermasalah. Periksa jaringan Anda.",
-      "permission-denied": "Firestore menolak akses profil. Periksa Security Rules untuk koleksi Users."
-    };
-    showMessage(messages[error.code] || error.message || "Login gagal. Silakan coba lagi.");
-  } finally {
-    loginButton.disabled = false;
-    loginButton.innerHTML = 'Masuk ke E-Rapor <span>→</span>';
-  }
-});
-
-document.querySelector("#toggle-password").addEventListener("click", () => {
-  const field = document.querySelector("#password");
-  const visible = field.type === "password";
-  field.type = visible ? "text" : "password";
-  document.querySelector("#toggle-password").textContent = visible ? "Sembunyi" : "Lihat";
-});
-
-document.querySelector("#logout-button").addEventListener("click", async () => {
-  await signOut(auth);
-  showLogin();
-});
-
-onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    showLogin();
-    return;
-  }
-  try {
-    const profile = await verifyTeacher(user);
-    showDashboard(profile);
-  } catch (error) {
-    console.error("Verifikasi profil gagal:", error);
-    await signOut(auth).catch(() => {});
-    showLogin();
-    showMessage(error.message || "Akun tidak memiliki akses.");
-  }
-});
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,getDocs,collection,query,where,addDoc,setDoc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const config={apiKey:"AIzaSyBwvrMJ8wQ74afQAMBsqm4rt-YWwysNuoo",authDomain:"e-rapor-smk-mandiri.firebaseapp.com",projectId:"e-rapor-smk-mandiri",storageBucket:"e-rapor-smk-mandiri.firebasestorage.app",messagingSenderId:"1098771259876",appId:"1:1098771259876:web:db0291c31992daaaf0e7f1"};
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s);
+const state={profile:null,role:null,classes:[],students:[],subjects:[],editing:{}};
+$("#year").textContent=new Date().getFullYear();
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const admin=()=>state.role==="admin";
+function message(t,error=false){$("#app-message").textContent=t;$("#app-message").className=error?"app-message error":"app-message";}
+function loginMessage(t){$("#login-message").textContent=t;$("#login-message").className="message";}
+async function verify(u){const s=await getDoc(doc(db,"Users",u.uid));if(!s.exists())throw Error("Profil tidak ditemukan pada koleksi Users.");const p=s.data();if(!["admin","guru"].includes(p.role)||p.status!=="active")throw Error("Akun harus memiliki role admin/guru dan status active.");return p;}
+function dashboard(p){state.profile=p;state.role=p.role;$(".page").classList.add("hidden");$("#dashboard").classList.remove("hidden");$("#user-label").textContent=(p.nama||p.name||p.email||"Pengguna")+" · "+p.role.toUpperCase();document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",!admin()));load().catch(e=>message("Gagal memuat data: "+e.message,true));}
+function loginView(){$("#dashboard").classList.add("hidden");$(".page").classList.remove("hidden");}
+async function load(){const ss=await getDocs(collection(db,"subjects"));state.subjects=ss.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.urutan||999)-(b.urutan||999));if(admin()){const [cs,st]=await Promise.all([getDocs(collection(db,"classes")),getDocs(collection(db,"students"))]);state.classes=cs.docs.map(d=>({id:d.id,...d.data()}));state.students=st.docs.map(d=>({id:d.id,...d.data()}));}else{const ids=Array.isArray(state.profile.kelasDiampu)?state.profile.kelasDiampu:[];const docs=await Promise.all(ids.map(id=>getDoc(doc(db,"classes",id))));state.classes=docs.filter(d=>d.exists()).map(d=>({id:d.id,...d.data()}));const groups=await Promise.all(ids.map(id=>getDocs(query(collection(db,"students"),where("kelasId","==",id)))));state.students=groups.flatMap(g=>g.docs.map(d=>({id:d.id,...d.data()})));}render();}
+function render(){const cmap=Object.fromEntries(state.classes.map(c=>[c.id,c.nama||c.id]));$("#stat-classes").textContent=state.classes.length;$("#stat-students").textContent=state.students.length;$("#stat-subjects").textContent=state.subjects.length;$("#class-count").textContent=state.classes.length+" kelas";$("#classes-table").innerHTML=state.classes.length?state.classes.map(c=>"<tr><td><b>"+esc(c.id)+"</b></td><td>"+esc(c.tingkat||"—")+"</td><td>"+esc(c.nama||"—")+"</td><td>"+esc(c.tahunAjaranId||"—")+"</td><td class='admin-only'>"+(admin()?"<button class='action-button' data-edit-class='"+esc(c.id)+"'>Ubah</button><button class='action-button delete' data-delete-class='"+esc(c.id)+"'>Hapus</button>":"")+"</td></tr>").join(""):"<tr><td colspan='5' class='empty-row'>Belum ada data kelas.</td></tr>";const old=$("#student-filter").value;$("#student-filter").innerHTML="<option value=''>Semua kelas</option>"+state.classes.map(c=>"<option value='"+esc(c.id)+"'>"+esc(c.nama||c.id)+"</option>").join("");$("#student-filter").value=old;const filtered=old?state.students.filter(s=>s.kelasId===old):state.students;$("#student-count").textContent=filtered.length+" siswa";$("#students-table").innerHTML=filtered.length?filtered.map(s=>"<tr><td>"+esc(s.nis||"—")+"</td><td>"+esc(s.nisn||"—")+"</td><td><b>"+esc(s.nama||"—")+"</b></td><td>"+esc(cmap[s.kelasId]||s.kelasId||"—")+"</td><td><span class='status-pill "+(s.status==="aktif"?"":"inactive")+"'>"+esc(s.status||"aktif")+"</span></td><td class='admin-only'>"+(admin()?"<button class='action-button' data-edit-student='"+esc(s.id)+"'>Ubah</button><button class='action-button delete' data-delete-student='"+esc(s.id)+"'>Hapus</button>":"")+"</td></tr>").join(""):"<tr><td colspan='6' class='empty-row'>Belum ada data siswa untuk filter ini.</td></tr>";$("#student-class").innerHTML="<option value=''>Pilih kelas</option>"+state.classes.map(c=>"<option value='"+esc(c.id)+"'>"+esc(c.nama||c.id)+"</option>").join("");$("#subject-count").textContent=state.subjects.length+" mapel";$("#subjects-table").innerHTML=state.subjects.length?state.subjects.map(s=>"<tr><td>"+esc(s.id)+"</td><td>"+esc(s.kode||"—")+"</td><td><b>"+esc(s.nama||"—")+"</b></td><td>"+esc(s.kelompok||"—")+"</td><td>"+esc(s.urutan??"—")+"</td><td class='admin-only'>"+(admin()?"<button class='action-button' data-edit-subject='"+esc(s.id)+"'>Ubah</button><button class='action-button delete' data-delete-subject='"+esc(s.id)+"'>Hapus</button>":"")+"</td></tr>").join(""):"<tr><td colspan='6' class='empty-row'>Belum ada daftar mata pelajaran.</td></tr>";}
+function reset(k){const f=$("#"+k+"-form");f.reset();if(k==="student")f.elements.id.value="";if(k==="subject")f.elements.urutan.value=1;state.editing[k]=null;$("#"+k+"-form-title").textContent=k==="class"?"Tambah kelas":k==="student"?"Tambah siswa":"Tambah mata pelajaran";f.querySelector(".cancel-edit").classList.add("hidden");}
+function edit(k,id){const arr=k==="class"?state.classes:k==="student"?state.students:state.subjects,item=arr.find(x=>x.id===id),f=$("#"+k+"-form");if(!item)return;state.editing[k]=id;Object.entries(item).forEach(([key,val])=>{const el=f.elements.namedItem(key);if(el)el.value=val??"";});if(k==="student")f.elements.id.value=id;$("#"+k+"-form-title").textContent="Ubah data";f.querySelector(".cancel-edit").classList.remove("hidden");f.scrollIntoView({behavior:"smooth",block:"center"});}
+async function remove(k,id){if(!confirm("Hapus data ini? Tindakan tidak dapat dibatalkan."))return;const col=k==="class"?"classes":k==="student"?"students":"subjects";if(k==="class"&&state.students.some(s=>s.kelasId===id)){message("Kelas masih memiliki siswa. Pindahkan siswa terlebih dahulu.",true);return;}await deleteDoc(doc(db,col,id));message("Data berhasil dihapus.");await load();}
+$("#login-form").addEventListener("submit",async e=>{e.preventDefault();const b=$("#login-button");b.disabled=true;b.textContent="Memeriksa akun...";try{const c=await signInWithEmailAndPassword(auth,$("#email").value.trim(),$("#password").value);dashboard(await verify(c.user));}catch(err){if(auth.currentUser)await signOut(auth).catch(()=>{});loginMessage(err.message);}finally{b.disabled=false;b.innerHTML='Masuk ke E-Rapor <span>→</span>';}});$("#toggle-password").addEventListener("click",()=>{const p=$("#password");p.type=p.type==="password"?"text":"password";$("#toggle-password").textContent=p.type==="password"?"Lihat":"Sembunyi";});$("#logout-button").addEventListener("click",async()=>{await signOut(auth);state.profile=null;loginView();});
+document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav-link").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+b.dataset.view));message("");}));
+$("#class-form").addEventListener("submit",async e=>{e.preventDefault();if(!admin())return;const f=e.currentTarget,id=f.elements.id.value.trim().toUpperCase().replace(/\s+/g,"-"),data={tingkat:f.elements.tingkat.value,nama:f.elements.nama.value.trim(),tahunAjaranId:f.elements.tahunAjaranId.value.trim(),programKeahlian:"TKJ",updatedAt:serverTimestamp()};try{if(state.editing.class)await updateDoc(doc(db,"classes",state.editing.class),data);else await setDoc(doc(db,"classes",id),{...data,createdAt:serverTimestamp()});reset("class");message("Data kelas tersimpan.");await load();}catch(err){message(err.message,true);}});
+$("#student-form").addEventListener("submit",async e=>{e.preventDefault();if(!admin())return;const f=e.currentTarget,d={nis:f.elements.nis.value.trim(),nisn:f.elements.nisn.value.trim(),nama:f.elements.nama.value.trim(),jenisKelamin:f.elements.jenisKelamin.value,tempatLahir:f.elements.tempatLahir.value.trim(),tanggalLahir:f.elements.tanggalLahir.value,kelasId:f.elements.kelasId.value,status:f.elements.status.value,programKeahlian:"TKJ",updatedAt:serverTimestamp()};try{if(state.editing.student)await updateDoc(doc(db,"students",state.editing.student),d);else await addDoc(collection(db,"students"),{...d,createdAt:serverTimestamp()});reset("student");message("Data siswa tersimpan.");await load();}catch(err){message(err.message,true);}});
+$("#subject-form").addEventListener("submit",async e=>{e.preventDefault();if(!admin())return;const f=e.currentTarget,id=f.elements.id.value.trim().toLowerCase().replace(/\s+/g,"-"),d={kode:f.elements.kode.value.trim(),nama:f.elements.nama.value.trim(),kelompok:f.elements.kelompok.value.trim(),urutan:Number(f.elements.urutan.value)||1,programKeahlian:"TKJ",updatedAt:serverTimestamp()};try{await setDoc(doc(db,"subjects",id),{...d,createdAt:serverTimestamp()},{merge:true});reset("subject");message("Mata pelajaran tersimpan.");await load();}catch(err){message(err.message,true);}});
+document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;["class","student","subject"].forEach(k=>{const cap=k[0].toUpperCase()+k.slice(1);if(b.dataset["edit"+cap])edit(k,b.dataset["edit"+cap]);if(b.dataset["delete"+cap])remove(k,b.dataset["delete"+cap]).catch(x=>message(x.message,true));});if(b.dataset.cancel)reset(b.dataset.cancel);});$("#student-filter").addEventListener("change",render);
+onAuthStateChanged(auth,async u=>{if(!u){loginView();return;}try{dashboard(await verify(u));}catch(e){await signOut(auth).catch(()=>{});loginView();loginMessage(e.message);}});
