@@ -25,3 +25,36 @@
 @page{size:A4 portrait;margin:0}
 @media print{html,body{width:210mm!important;margin:0!important;padding:0!important;background:#fff!important}.dashboard-header,.sidebar,.workspace>.view:not(#view-reports),#view-reports>p,#view-reports>.panel{display:none!important}.dashboard,.app-layout,.workspace,#view-reports,#report-preview{display:block!important;width:210mm!important;margin:0!important;padding:0!important;background:#fff!important}.report-paper{width:210mm!important;min-height:297mm!important;height:auto!important;max-width:none!important;margin:0!important;padding:9mm 8mm!important;border:0!important;box-shadow:none!important;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}.report-watermark{opacity:.075!important}.report-content{position:relative;z-index:1}.report-table tr,.report-extra tr{break-inside:avoid;page-break-inside:avoid}}
 @media(max-width:700px){.report-paper{width:210mm;max-width:none;margin:10px 0;padding:9mm 8mm}}
+
+/* Watermark berulang pada SETIAP halaman saat dicetak */
+@media print{
+  .report-paper{position:relative!important;isolation:isolate!important;overflow:visible!important}
+  .report-watermark{
+    position:fixed!important;
+    display:block!important;
+    visibility:visible!important;
+    width:132mm!important;
+    height:132mm!important;
+    max-width:none!important;
+    object-fit:contain!important;
+    left:50%!important;
+    top:50%!important;
+    right:auto!important;
+    bottom:auto!important;
+    transform:translate(-50%,-50%)!important;
+    opacity:.23!important;
+    filter:grayscale(1)!important;
+    mix-blend-mode:multiply!important;
+    z-index:0!important;
+    pointer-events:none!important;
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+  }
+  .report-content{position:relative!important;z-index:1!important}
+  .report-paper,.report-content{break-inside:auto}
+  .report-table thead{display:table-header-group}
+  .report-table tr,.report-extra tr{break-inside:avoid!important;page-break-inside:avoid!important}
+}
+@media screen{
+  #report-preview .report-watermark{opacity:.20!important;width:132mm!important;height:132mm!important}
+}
