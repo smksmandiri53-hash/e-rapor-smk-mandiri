@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b32">
+  <title>Masuk | E-Rapor SMK Mandiri</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="page">
+    <section class="brand-panel">
+      <div class="brand-mark">M</div>
+      <p class="eyebrow">SISTEM INFORMASI AKADEMIK</p>
+      <h1>E-Rapor<br><span>SMK Mandiri</span></h1>
+      <p class="brand-copy">Pengelolaan hasil belajar peserta didik secara tertib, mudah, dan terintegrasi.</p>
+      <div class="brand-footer">SMK Mandiri Bandar Agung</div>
+    </section>
+    <section class="login-panel">
+      <div class="login-card">
+        <p class="eyebrow dark">PORTAL GURU</p>
+        <h2>Selamat datang</h2>
+        <p class="subheading">Masuk menggunakan akun guru yang telah terdaftar.</p>
+        <form id="login-form">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" placeholder="nama@sekolah.sch.id" required>
+          <label for="password">Kata sandi</label>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+            <button class="show-password" type="button" id="toggle-password" aria-label="Tampilkan kata sandi">Lihat</button>
+          </div>
+          <button class="submit-button" type="submit" id="login-button">Masuk ke E-Rapor <span>→</span></button>
+          <p id="login-message" class="message" role="status" aria-live="polite"></p>
+        </form>
+        <p class="security-note"><span class="lock">▣</span> Akses hanya untuk akun guru aktif yang terdaftar.</p>
+      </div>
+      <footer>© <span id="year"></span> SMK Mandiri Bandar Agung</footer>
+    </section>
+  </main>
+  <section id="dashboard" class="dashboard hidden">
+    <header class="dashboard-header">
+      <div class="mini-brand"><span class="mini-mark">M</span><div><strong>E-Rapor SMK Mandiri</strong><small>Portal Guru</small></div></div>
+      <button id="logout-button" class="logout-button">Keluar</button>
+    </header>
+    <div class="welcome">
+      <p class="eyebrow dark">DASHBOARD GURU</p>
+      <h2>Selamat datang, <span id="teacher-name">Guru</span></h2>
+      <p>Akun guru berhasil diverifikasi. Area pengelolaan rapor akan dikembangkan pada tahap berikutnya.</p>
+      <div class="status-card"><span class="status-dot"></span><div><strong>Akun terverifikasi</strong><small>Role guru · Status aktif</small></div></div>
+    </div>
+  </section>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
