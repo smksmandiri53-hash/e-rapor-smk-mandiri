@@ -59,38 +59,38 @@
   #report-preview .report-watermark{opacity:.20!important;width:132mm!important;height:132mm!important}
 }
 
-/* Cetak: watermark global diulang oleh browser pada setiap lembar fisik */
+
+/* Watermark logo sekolah: utuh, proporsional, tanpa bidang latar abu-abu */
+.report-paper{position:relative;isolation:auto;overflow:visible}
+.report-watermark{
+  position:absolute!important;display:block!important;visibility:visible!important;
+  z-index:0!important;width:76mm!important;height:76mm!important;
+  max-width:none!important;object-fit:contain!important;
+  left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+  opacity:.19!important;pointer-events:none!important;filter:none!important;
+  mix-blend-mode:normal!important;
+}
+.report-content{position:relative!important;z-index:1!important}
 @media print{
-  html,body{background:transparent!important}
-  body{position:relative!important}
-  body::before{
-    content:""!important;
-    display:block!important;
-    position:fixed!important;
-    inset:0!important;
-    z-index:0!important;
-    pointer-events:none!important;
-    background-image:url("./logo-watermark.jpg")!important;
-    background-repeat:no-repeat!important;
-    background-position:center center!important;
-    background-size:138mm 138mm!important;
-    opacity:.24!important;
-    -webkit-print-color-adjust:exact!important;
-    print-color-adjust:exact!important;
-  }
-  #dashboard,.app-layout,.workspace,#view-reports,#report-preview{
-    position:relative!important;
-    z-index:1!important;
-    background:transparent!important;
-  }
+  html,body{background:#fff!important}
+  body::before{content:none!important;display:none!important;background:none!important}
   .report-paper{
-    background:transparent!important;
-    position:relative!important;
-    isolation:auto!important;
-    overflow:visible!important;
-    break-after:auto!important;
-    page-break-after:auto!important;
+    width:210mm!important;min-height:297mm!important;height:auto!important;
+    margin:0!important;padding:9mm 8mm!important;border:0!important;
+    box-shadow:none!important;overflow:visible!important;isolation:auto!important;
+    break-after:auto!important;page-break-after:auto!important;background:transparent!important;
   }
-  .report-watermark{display:none!important}
+  .report-watermark{
+    position:fixed!important;left:50%!important;top:50%!important;
+    width:76mm!important;height:76mm!important;object-fit:contain!important;
+    transform:translate(-50%,-50%)!important;opacity:.19!important;
+    filter:none!important;mix-blend-mode:normal!important;z-index:0!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+  }
   .report-content{position:relative!important;z-index:1!important}
+  .report-table thead{display:table-header-group}
+  .report-table tr,.report-extra tr{break-inside:avoid!important;page-break-inside:avoid!important}
+}
+@media screen{
+  #report-preview .report-watermark{width:76mm!important;height:76mm!important;opacity:.19!important}
 }
